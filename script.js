@@ -35,7 +35,7 @@ function LibraryView(controller = new Library()) {
         let idCell = row.insertCell();
 
         idCell.textContent = book.id;
-        //idCell.hidden = true;
+        idCell.hidden = true;
         idCell.className = "id-cell"
 
         let titleCell = row.insertCell();
@@ -54,13 +54,35 @@ function LibraryView(controller = new Library()) {
         startedReadCell.textContent = book.startedRead;
         startedReadCell.className = "started-read-cell"
 
-        row.insertCell().appendChild(createEditButton())
+        row.insertCell().append(createEditButton(), createDeleteButton())
 
+    }
+
+    createDeleteButton = function () {
+        const deleteButton = document.createElement('button')
+        deleteButton.className = 'delete-book-button'
+        deleteButton.textContent = 'Delete Book'
+
+        deleteButton.addEventListener('click', (e) => {
+
+            const userChoice = confirm(`Are you sure you want to delete this book?`);
+
+            if (userChoice) {
+                console.log("User chose Yes (OK)");
+                deleteButton.closest('tr').remove();
+            }
+
+        })
+
+        return deleteButton
     }
 
     createEditButton = function () {
 
         const editButton = document.createElement('button')
+        editButton.textContent = "Edit Book"
+        editButton.className = "edit-book-button"
+
         const body = document.querySelector("body")
         const addDialog = document.querySelector('#add-book-dialog')
         const copy = addDialog.cloneNode(true);
@@ -71,7 +93,7 @@ function LibraryView(controller = new Library()) {
             e.preventDefault(); // stop the page from navigating/reloading
 
             const data = new FormData(editForm);
-            const tr = editButton.parentNode.parentNode;
+            const tr = editButton.closest('tr')
             const oldId = tr.querySelector(".id-cell")
             const book = new Book(data.get("title"), data.get("author"), +data.get("pageNumber"), data.get("startedRead"), oldId.textContent)
 
@@ -87,9 +109,6 @@ function LibraryView(controller = new Library()) {
         copy.id = `edit-book-dialog ${crypto.randomUUID()}`
         body.appendChild(copy)
         copy.hidden = true;
-
-        editButton.textContent = "Edit Book"
-        editButton.className = "edit-book-button"
 
         editButton.addEventListener('click', (e) => {
             copy.hidden = false;

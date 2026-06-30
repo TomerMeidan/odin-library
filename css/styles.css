@@ -1,0 +1,12 @@
+.form-example {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.form-example input[type="submit"] {
+    grid-column: 2;
+    width: fit-content;
+}
