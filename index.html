@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="script.js" defer></script>
+
+    <style>
+        .form-example {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* submit row spans both columns and doesn't need the grid label */
+        .form-example input[type="submit"] {
+            grid-column: 2;
+            width: fit-content;
+        }
+    </style>
+
+    <title>Document</title>
+</head>
+
+<body>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th># Pages</th>
+                <th>Started Reading</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+    <br />
+    <br />
+    <button command="show-modal" commandfor="add-book-dialog" class="add-book-button">Add Book</button>
+    <br />
+    <br />
+
+    <dialog id="add-book-dialog">
+        <form action="" method="get">
+            <div class="form-example">
+                <label for="title">Book title: </label>
+                <input type="text" name="title" id="title" required />
+            </div>
+            <div class="form-example">
+                <label for="author">Author name: </label>
+                <input type="text" name="author" id="author" required />
+            </div>
+            <div class="form-example">
+                <label for="pageNumber">Book page number: </label>
+                <input type="number" name="pageNumber" id="pageNumber" required />
+            </div>
+            <div class="form-example">
+                <label for="startedRead">Did you read the book?: </label>
+                <select name="startedRead" id="startedRead" required>
+                    <option value="">--</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+            <div class="form-example">
+                <input type="submit" value="Submit" />
+            </div>
+        </form>
+        <button class="close-button" commandfor="add-book-dialog" command="close">Close</button>
+    </dialog>
+
+
+</body>
+
+</html>
