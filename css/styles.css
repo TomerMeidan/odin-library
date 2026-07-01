@@ -1,3 +1,38 @@
+body {
+    font-family: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
+}
+
+table {
+    margin: 0 auto;
+    box-shadow: 0px 4px 10px 2px rgba(0, 0, 0, 0.5);
+}
+
+th {
+    background-color: aquamarine;
+}
+
+tr {
+    background-color: lightcyan;
+    text-align: center;
+}
+
+
+button {
+    font-family: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
+    box-shadow: 0px 4px 10px 2px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    background-color: lightyellow;
+    border-radius: 15px;
+    margin: 5px;
+    font-size: 15px;
+    
+}
+
+button:hover {
+    background-color: lightsalmon;
+    cursor: pointer;
+}
+
 .form-example {
     display: grid;
     grid-template-columns: 150px 1fr;
@@ -9,4 +44,42 @@
 .form-example input[type="submit"] {
     grid-column: 2;
     width: fit-content;
+}
+
+
+.form-example {
+    font-weight: bold;
+    font-size: 20px;
+}
+
+button.close-button:hover {
+    background-color: lightcoral;
+}
+
+input {
+    font-family: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
+    box-shadow: 0px 4px 10px 2px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    background-color: lightyellow;
+    border-radius: 15px;
+    margin: 5px;
+    font-size: 15px;
+}
+
+select {
+    font-family: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
+    box-shadow: 0px 4px 10px 2px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    background-color: lightyellow;
+    border-radius: 15px;
+    margin: 5px;
+    font-size: 15px;
+}
+
+select:hover {
+    background-color: lightsalmon;
+}
+
+input:hover {
+    background-color: lightsalmon;
 }

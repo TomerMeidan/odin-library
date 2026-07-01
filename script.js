@@ -1,4 +1,19 @@
 
+const STATUS_ENUM = {
+    OK: 1,
+    FAIL: 2
+}
+
+function OperationResult(title, message, status) {
+    if (!new.target) {
+        throw Error("You must use the 'new' operator to call the constructor");
+    }
+
+    this.title = title
+    this.message = message
+    this.status = status
+}
+
 function LibraryView(controller = new Library()) {
 
     if (!new.target) {
@@ -10,19 +25,19 @@ function LibraryView(controller = new Library()) {
 
     this.displayBooks = function () {
 
-        this.controller.books.forEach((book) => {
+        this.controller.getAllBooks().forEach((book) => {
             this.addRow(book)
         })
 
         const form = document.querySelector("form");
 
         form.addEventListener("submit", (e) => {
-            e.preventDefault(); // stop the page from navigating/reloading
+            e.preventDefault(); 
 
             const data = new FormData(form);
             const book = new Book(data.get("title"), data.get("author"), +data.get("pageNumber"), data.get("startedRead"))
-            controller.books.push(book)
-            this.addRow(book)
+            controller.addBook(book);
+            let resp = this.addRow(book)
 
         });
 
@@ -32,29 +47,38 @@ function LibraryView(controller = new Library()) {
         const tbody = document.querySelector("table tbody");
         const row = tbody.insertRow();
 
-        let idCell = row.insertCell();
+        try {
 
-        idCell.textContent = book.id;
-        idCell.hidden = true;
-        idCell.className = "id-cell"
+            let idCell = row.insertCell();
 
-        let titleCell = row.insertCell();
-        titleCell.textContent = book.title;
-        titleCell.className = "title-cell"
+            idCell.textContent = book.id;
+            idCell.hidden = true;
+            idCell.className = "id-cell"
 
-        let authorCell = row.insertCell();
-        authorCell.textContent = book.author;
-        authorCell.className = "author-cell"
+            let titleCell = row.insertCell();
+            titleCell.textContent = book.title;
+            titleCell.className = "title-cell"
 
-        let pagesCell = row.insertCell();
-        pagesCell.textContent = book.pages;
-        pagesCell.className = "pages-cell"
+            let authorCell = row.insertCell();
+            authorCell.textContent = book.author;
+            authorCell.className = "author-cell"
 
-        let startedReadCell = row.insertCell();
-        startedReadCell.textContent = book.startedRead;
-        startedReadCell.className = "started-read-cell"
+            let pagesCell = row.insertCell();
+            pagesCell.textContent = book.pages;
+            pagesCell.className = "pages-cell"
 
-        row.insertCell().append(createEditButton(), createDeleteButton())
+            let startedReadCell = row.insertCell();
+            startedReadCell.textContent = book.startedRead;
+            startedReadCell.className = "started-read-cell"
+
+            row.insertCell().append(createEditButton(), createDeleteButton())
+
+        } catch (error) {
+
+            return new OperationResult(error.name, error.message, STATUS_ENUM.FAIL)
+        }
+
+        return new OperationResult("", "", STATUS_ENUM.OK)
 
     }
 
@@ -64,12 +88,14 @@ function LibraryView(controller = new Library()) {
         deleteButton.textContent = 'Delete Book'
 
         deleteButton.addEventListener('click', (e) => {
-
-            const userChoice = confirm(`Are you sure you want to delete this book?`);
+            const tableRow = deleteButton.closest('tr');
+            const title = tableRow.querySelector(".title-cell");
+            const author = tableRow.querySelector(".author-cell")
+            const userChoice = confirm(`Are you sure you want to delete the book ${title.textContent} by ${author.textContent}?`);
 
             if (userChoice) {
                 console.log("User chose Yes (OK)");
-                deleteButton.closest('tr').remove();
+                tableRow.remove();
             }
 
         })
@@ -90,7 +116,7 @@ function LibraryView(controller = new Library()) {
         const closeButton = copy.querySelector(".close-button")
 
         editForm.addEventListener("submit", (e) => {
-            e.preventDefault(); // stop the page from navigating/reloading
+            e.preventDefault();
 
             const data = new FormData(editForm);
             const tr = editButton.closest('tr')
@@ -114,13 +140,14 @@ function LibraryView(controller = new Library()) {
             copy.hidden = false;
             const tr = editButton.parentNode.parentNode;
             const id = tr.querySelector(".id-cell")
-            let index = controller.books.findIndex((book) => book.id === id.textContent)
+            let index = controller.getAllBooks().findIndex((book) => book.id === id.textContent)
 
             if (index != -1) {
-                editForm.querySelector("#title").value = controller.books[index].title
-                editForm.querySelector("#author").value = controller.books[index].author
-                editForm.querySelector("#pageNumber").value = controller.books[index].pages
-                editForm.querySelector("#startedRead").value = controller.books[index].startedRead.toLowerCase()
+                const books = controller.getAllBooks();
+                editForm.querySelector("#title").value = books[index].title
+                editForm.querySelector("#author").value = books[index].author
+                editForm.querySelector("#pageNumber").value = books[index].pages
+                editForm.querySelector("#startedRead").value = books[index].startedRead.toLowerCase()
             }
 
             editButton.setAttribute("commandfor", copy.id)
@@ -135,24 +162,49 @@ function LibraryView(controller = new Library()) {
 }
 
 function Library() {
+
     if (!new.target) {
         throw Error("You must use the 'new' operator to call the constructor");
     }
 
     this.id = crypto.randomUUID()
-    this.books = []
+    this._books = []
 
-    this.addBookToLibrary = function (title, author, pages, startedRead) {
+    this.addBook = function (...options) {
 
-        let newBook = new Book(title, author, pages, startedRead)
-        this.books.push(newBook)
+        if (Object.getPrototypeOf(options[0]) === Book.prototype) {
+            try {
+                this._books.push(options[0])
+                return new OperationResult("", "", STATUS_ENUM.OK)
+            } catch (error) {
+                return new OperationResult(error.name, error.message, STATUS_ENUM.FAIL)
+            }
+        }
+
+        try {
+            let newBook = new Book(options[0].title, options[0].author, options[0].pages, options[0].startedRead)
+            this._books.push(newBook)
+            return new OperationResult("", "", STATUS_ENUM.OK)
+        } catch (error) {
+            return new OperationResult(error.name, error.message, STATUS_ENUM.FAIL)
+        }
     }
 
     this.editBook = function (editedBook) {
-        let index = this.books.findIndex((book) => book.id === editedBook.id)
-        if (index !== -1) {
-            this.books[index] = editedBook
+        try {
+
+            let index = this._books.findIndex((book) => book.id === editedBook.id)
+            if (index !== -1) {
+                this._books[index] = editedBook
+            }
+            return new OperationResult("", "", STATUS_ENUM.OK)
+        } catch (error) {
+            return new OperationResult(error.name, error.message, STATUS_ENUM.FAIL)
         }
+    }
+
+    this.getAllBooks = function(){
+        return this._books;
     }
 
 }
@@ -174,9 +226,9 @@ function Book(title, author, pages, startedRead, id = crypto.randomUUID()) {
 const myLibrary = new Library()
 const view = new LibraryView(myLibrary)
 
-myLibrary.addBookToLibrary("GOT", "G RR M", 500, "Yes")
-myLibrary.addBookToLibrary("LOTR", "JRR T", 700, "No")
-myLibrary.addBookToLibrary("BirdBox", "Some Guy", 300, "Yes")
-myLibrary.addBookToLibrary("Who am I?", "TM Mei", 650, "No")
+myLibrary.addBook({title:"GOT", author:"G RR M",pages: 500,startedRead: "Yes"})
+myLibrary.addBook({title: "Who am I?", author: "TM Mei", pages: 650, startedRead: "No"})
+myLibrary.addBook(new Book("LOTR", "JRR T", 700, "No"))
+myLibrary.addBook(new Book("BirdBox", "Some Guy", 300, "Yes"))
 
 view.displayBooks()
