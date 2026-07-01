@@ -32,7 +32,7 @@ function LibraryView(controller = new Library()) {
         const form = document.querySelector("form");
 
         form.addEventListener("submit", (e) => {
-            e.preventDefault(); 
+            e.preventDefault();
 
             const data = new FormData(form);
             const book = new Book(data.get("title"), data.get("author"), +data.get("pageNumber"), data.get("startedRead"))
@@ -41,6 +41,17 @@ function LibraryView(controller = new Library()) {
 
         });
 
+        const table = document.querySelector('table');
+        const addButton = document.querySelector('.add-book-button');
+
+        const wrapper = document.createElement('div');
+        wrapper.style.display = 'flex';
+        wrapper.style.alignItems = 'flex-end'; // aligns button to bottom (last row)
+        wrapper.style.gap = '10px';
+
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+        wrapper.appendChild(addButton);
     }
 
     this.addRow = function (book) {
@@ -203,7 +214,7 @@ function Library() {
         }
     }
 
-    this.getAllBooks = function(){
+    this.getAllBooks = function () {
         return this._books;
     }
 
@@ -226,8 +237,8 @@ function Book(title, author, pages, startedRead, id = crypto.randomUUID()) {
 const myLibrary = new Library()
 const view = new LibraryView(myLibrary)
 
-myLibrary.addBook({title:"GOT", author:"G RR M",pages: 500,startedRead: "Yes"})
-myLibrary.addBook({title: "Who am I?", author: "TM Mei", pages: 650, startedRead: "No"})
+myLibrary.addBook({ title: "GOT", author: "G RR M", pages: 500, startedRead: "Yes" })
+myLibrary.addBook({ title: "Who am I?", author: "TM Mei", pages: 650, startedRead: "No" })
 myLibrary.addBook(new Book("LOTR", "JRR T", 700, "No"))
 myLibrary.addBook(new Book("BirdBox", "Some Guy", 300, "Yes"))
 
