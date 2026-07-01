@@ -12,6 +12,10 @@
 
 <body>
     <img src="images/odin.png">
+
+    <button command="show-modal" commandfor="sort-book-dialog" class="sort-book-button">Sort</button>
+    <button command="show-modal" commandfor="add-book-dialog" class="add-book-button-top">+ Add Book</button>
+
     <table border="1" cellpadding="8" cellspacing="0">
         <thead>
             <tr>
@@ -56,6 +60,32 @@
         <button class="close-button" commandfor="add-book-dialog" command="close">Close</button>
     </dialog>
 
+    <dialog id="sort-book-dialog">
+        <form id="sort-form" action="" method="get">
+            <div class="form-example">
+                <label for="sort-field">Field</label>
+                <select name="sortField" id="sort-field" required>
+                    <option value="">--</option>
+                    <option value="title">Title</option>
+                    <option value="author">Author</option>
+                    <option value="pages"># Pages</option>
+                    <option value="startedRead">Started Reading</option>
+                </select>
+            </div>
+            <div class="form-example">
+                <label for="sort-by">Sort by: </label>
+                <select name="sortBy" id="sort-by" required>
+                    <option value="">--</option>
+                    <option value="start">Start -> End</option>
+                    <option value="end">End -> Start</option>
+                </select>
+            </div>
+            <div class="form-example">
+                <input type="submit" value="Submit" />
+            </div>
+        </form>
+        <button class="close-button" commandfor="sort-book-dialog" command="close">Close</button>
+    </dialog>
 
 </body>
 
