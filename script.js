@@ -4,28 +4,28 @@ const STATUS_ENUM = {
     FAIL: 2
 }
 
-function OperationResult(title, message, status) {
-    if (!new.target) {
-        throw Error("You must use the 'new' operator to call the constructor");
-    }
+class OperationResult {
+    constructor(title, message, status) {
 
-    this.title = title
-    this.message = message
-    this.status = status
+        this.title = title
+        this.message = message
+        this.status = status
+    }
 }
 
-function LibraryView(controller = new Library()) {
+class LibraryView {
 
-    if (!new.target) {
-        throw Error("You must use the 'new' operator to call the constructor");
+    #controller = null
+    #id = null
+
+    constructor(controller = new Library()) {
+        this.#id = crypto.randomUUID()
+        this.#controller = controller
     }
 
-    this.id = crypto.randomUUID()
-    this.controller = controller
+    displayBooks() {
 
-    this.displayBooks = function () {
-
-        this.controller.getAllBooks().forEach((book) => {
+        this.#controller.getAllBooks().forEach((book) => {
             this.addRow(book)
         })
 
@@ -36,7 +36,7 @@ function LibraryView(controller = new Library()) {
 
             const data = new FormData(form);
             const book = new Book(data.get("title"), data.get("author"), +data.get("pageNumber"), data.get("startedRead"))
-            controller.addBook(book);
+            this.#controller.addBook(book);
             let resp = this.addRow(book)
 
         });
@@ -46,7 +46,7 @@ function LibraryView(controller = new Library()) {
         sortForm.addEventListener("submit", (e) => {
             e.preventDefault();
             const data = new FormData(sortForm);
-            controller.sortBooks(data);
+            this.#controller.sortBooks(data);
             const tbody = document.querySelector("table tbody");
             tbody.replaceChildren();
             this.displayBooks();
@@ -65,7 +65,7 @@ function LibraryView(controller = new Library()) {
         wrapper.appendChild(addButton);
     }
 
-    this.addRow = function (book) {
+    addRow(book) {
         const tbody = document.querySelector("table tbody");
         const row = tbody.insertRow(0);
 
@@ -93,7 +93,7 @@ function LibraryView(controller = new Library()) {
             startedReadCell.textContent = book.startedRead;
             startedReadCell.className = "started-read-cell"
 
-            row.insertCell().append(createEditButton(), createDeleteButton())
+            row.insertCell().append(this.createEditButton(), this.createDeleteButton())
 
         } catch (error) {
 
@@ -104,7 +104,7 @@ function LibraryView(controller = new Library()) {
 
     }
 
-    createDeleteButton = function () {
+    createDeleteButton() {
         const deleteButton = document.createElement('button')
         deleteButton.className = 'delete-book-button'
         deleteButton.textContent = 'Delete Book'
@@ -125,7 +125,7 @@ function LibraryView(controller = new Library()) {
         return deleteButton
     }
 
-    createEditButton = function () {
+    createEditButton() {
 
         const editButton = document.createElement('button')
         editButton.textContent = "Edit Book"
@@ -150,7 +150,7 @@ function LibraryView(controller = new Library()) {
             tr.querySelector(".pages-cell").textContent = book.pages;
             tr.querySelector(".started-read-cell").textContent = book.startedRead;
 
-            controller.editBook(book)
+            this.#controller.editBook(book)
 
         });
 
@@ -162,10 +162,10 @@ function LibraryView(controller = new Library()) {
             copy.hidden = false;
             const tr = editButton.parentNode.parentNode;
             const id = tr.querySelector(".id-cell")
-            let index = controller.getAllBooks().findIndex((book) => book.id === id.textContent)
+            let index = this.#controller.getAllBooks().findIndex((book) => book.id === id.textContent)
 
             if (index != -1) {
-                const books = controller.getAllBooks();
+                const books = this.#controller.getAllBooks();
                 editForm.querySelector("#title").value = books[index].title
                 editForm.querySelector("#author").value = books[index].author
                 editForm.querySelector("#pageNumber").value = books[index].pages
@@ -180,23 +180,18 @@ function LibraryView(controller = new Library()) {
 
         return editButton
     }
-
 }
 
-function Library() {
+class Library {
 
-    if (!new.target) {
-        throw Error("You must use the 'new' operator to call the constructor");
-    }
+    #_id = crypto.randomUUID()
+    #_books = []
 
-    this.id = crypto.randomUUID()
-    this._books = []
-
-    this.addBook = function (...options) {
+    addBook(...options) {
 
         if (Object.getPrototypeOf(options[0]) === Book.prototype) {
             try {
-                this._books.push(options[0])
+                this.#_books.push(options[0])
                 return new OperationResult("", "", STATUS_ENUM.OK)
             } catch (error) {
                 return new OperationResult(error.name, error.message, STATUS_ENUM.FAIL)
@@ -205,19 +200,19 @@ function Library() {
 
         try {
             let newBook = new Book(options[0].title, options[0].author, options[0].pages, options[0].startedRead)
-            this._books.push(newBook)
+            this.#_books.push(newBook)
             return new OperationResult("", "", STATUS_ENUM.OK)
         } catch (error) {
             return new OperationResult(error.name, error.message, STATUS_ENUM.FAIL)
         }
     }
 
-    this.editBook = function (editedBook) {
+    editBook(editedBook) {
         try {
 
-            let index = this._books.findIndex((book) => book.id === editedBook.id)
+            let index = this.#_books.findIndex((book) => book.id === editedBook.id)
             if (index !== -1) {
-                this._books[index] = editedBook
+                this.#_books[index] = editedBook
             }
             return new OperationResult("", "", STATUS_ENUM.OK)
         } catch (error) {
@@ -225,16 +220,16 @@ function Library() {
         }
     }
 
-    this.getAllBooks = function () {
-        return this._books;
+    getAllBooks() {
+        return this.#_books;
     }
 
-    this.sortBooks = function (...options) {
+    sortBooks(...options) {
         let data = options[0]
         let field = data.get('sortField')
         let sortBy = data.get('sortBy');
 
-        this._books = this._books.sort((a, b) => {
+        this.#_books = this.#_books.sort((a, b) => {
             let fieldA = a[`${field}`]
             let fieldB = b[`${field}`]
 
@@ -250,23 +245,22 @@ function Library() {
 
 }
 
-function Book(title, author, pages, startedRead, id = crypto.randomUUID()) {
+class Book {
 
-    if (!new.target) {
-        throw Error("You must use the 'new' operator to call the constructor");
+    constructor(title, author, pages, startedRead, id = crypto.randomUUID()) {
+        this.id = id
+        this.title = title
+        this.author = author
+        this.pages = pages
+        this.startedRead = startedRead
     }
-
-    this.id = id
-    this.title = title
-    this.author = author
-    this.pages = pages
-    this.startedRead = startedRead
 }
 
 
+// Starting Point Here V
+
 const myLibrary = new Library()
 const view = new LibraryView(myLibrary)
-
 
 myLibrary.addBook({ title: "The Hobbit", author: "J.R.R. Tolkien", pages: 310, startedRead: "Yes" })
 myLibrary.addBook({ title: "1984", author: "George Orwell", pages: 328, startedRead: "Yes" })
@@ -318,6 +312,5 @@ myLibrary.addBook({ title: "It", author: "Stephen King", pages: 1138, startedRea
 myLibrary.addBook({ title: "11/22/63", author: "Stephen King", pages: 849, startedRead: "No" })
 myLibrary.addBook(new Book("The Girl with the Dragon Tattoo", "Stieg Larsson", 672, "Yes"))
 myLibrary.addBook(new Book("Gone Girl", "Gillian Flynn", 415, "No"))
-
 
 view.displayBooks()
